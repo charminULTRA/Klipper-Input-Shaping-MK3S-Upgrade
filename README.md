@@ -3,8 +3,18 @@
 
 Latest  updates:
 
+12/2026
+- Removed the prebuilt klipper.hex. Klipper firmware must match the Klipper version on your Pi, so always build it yourself (Step 3).
+- Bed mesh now probes 5x5 so adaptive meshing can actually scale down for small prints (and use bicubic interpolation).
+- Idle timeout no longer disables motors while a print is paused (e.g. filament runout), so the print can still be resumed.
+- M205 macro no longer resets square corner velocity when Marlin-style G-code sends "M205 S0 T0".
+- PRINT_END parks at least 50mm above the bed without dropping back down on tall prints.
+- Lowered max_extrude_cross_section from 50 to 5.
+- Accelerometer resonance test point moved to the true bed center (125,105).
+- Guidance update: enable "Label objects" in the slicer (required for adaptive meshing), and reflash the printer after any Klipper update.
+
 6/2026
-- Mergerd various updates from other contributors
+- Merged various updates from other contributors
 
 4/2025
 - Guidance update
@@ -118,8 +128,9 @@ As an Amazon Associate I earn from qualifying purchases.
 1. Once loaded, this will be your primary interface for connecting to your Raspberry Pi and Printer in one place. Remember, the Pi will be running the printer just like the Einsy board did on your Prusa.
 1. Navigate to Machine. In the Root dropdown, select "config". This is the location of Klipper's critical configuration files.
 1. In the Update Manager on the right, update everything. DO NOT UPDATE THESE IN THE FUTURE UNLESS YOU ARE CERTAIN THEY WILL NOT BREAK YOUR CONFIGURATION.
+   - IMPORTANT: Any time Klipper itself is updated, the firmware on your printer must be rebuilt and reflashed (repeat Step 3). The firmware on the printer must match the Klipper version on the Pi, otherwise Klipper will refuse to connect with an "MCU Protocol error".
 1. In the Config folder, use the files found in this repository's Primary Configuration Files to replace the existing files: https://github.com/charminULTRA/Klipper-Input-Shaping-MK3S-Upgrade/tree/main/1%20-%20Primary%20Configuration%20Files
-   - NOTE: Either re-name Printer.Template.cfg, or copy/paste the contents into your own printer.cfg.
+   - NOTE: Either re-name printer.template.cfg, or copy/paste the contents into your own printer.cfg.
 1. Edit the printer.cfg as necessary, instructions are inside of the printer.template.cfg file.
 1. DO NOT edit the other files unless you know what you are doing.
 1. Once all the files have been updated, hit the Power icon at the top right, and select "Restart".
@@ -143,6 +154,8 @@ sudo service klipper stop
 make flash FLASH_DEVICE=/dev/serial/by-id/YOUR_UNIQUE_ID
 sudo service klipper start
 ```
+
+**Always build the firmware yourself with the steps above, and repeat them after every Klipper update.** Do not flash a prebuilt `klipper.hex` from anywhere else - it will not match your Klipper version.
 
 If this process fails, it is possible that you may need to connect via the Serial port, which is a more involved process, requiring some hardware modification. The Serial port approach is out-of-scope for this guide. Please search Google for the method or reach out on the Klipper Discord: https://discord.com/channels/431557959978450984/1205590905378312293
 
@@ -195,6 +208,7 @@ Perform all verify and PID tuning instructions EXCEPT endstops on Klipper's conf
    - For "Print Settings" Presets, and Filament Setting Presets - Using the MK3.5 system presets, go to Dependencies > "Detach from System Preset"
    - Rename the newly detached presets, you can now use this for your Klipper Printer Profile.
    - IMPORTANT: In Print Settings > Advanced - DISABLE "Arc Fitting" - G2/G3 should not be used with Klipper and is not necessary.
+   - IMPORTANT: In Print Settings > Output options - set "Label objects" to "Firmware-specific". This tells Klipper where each object is, which is required for adaptive bed meshing (PRINT_START) and for cancelling individual objects. Without it, every print falls back to a full-bed mesh.
 
 ### Step 5 Alternative: Using Orca Slicer instead of PrusaSlicer
 
@@ -225,6 +239,7 @@ If you prefer Orca Slicer, you can set it up for Klipper as follows:
 
 1. Save your printer preset.
 1. For Print Settings: open the Process settings (notepad/edit icon next to the Process dropdown). Under Quality > Precision, DISABLE "Arc fitting" — G2/G3 should not be used with Klipper.
+1. In the same Process settings, under Others > G-code output, ENABLE "Exclude objects". This is required for adaptive bed meshing and for cancelling individual objects.
 1. For Filament Profiles: Pressure Advance can be added per-filament under Filament > Custom G-code > Start G-code, such as `SET_PRESSURE_ADVANCE ADVANCE=.055`.
 
 > **Note:** Orca Slicer uses different placeholder variable names than PrusaSlicer. Make sure to use `[nozzle_temperature_initial_layer]` and `[bed_temperature_initial_layer_single]` (not `[first_layer_temperature]` and `[first_layer_bed_temperature]`).
@@ -259,6 +274,7 @@ To set some expectations, it is important that you run your input shaping tests 
    - Using the console, send the command "SHAPER_CALIBRATE AXIS=X"
    - When complete, send the command "SAVE_CONFIG"
 1. Remove accelerometer from the toolhead and install onto the bed
+   - BTT users: in adxlmcu-BTT.cfg, switch `axes_map` to the bed-mount line (comment out `z, x, y` and uncomment `-y, -x, z`), then save and restart the firmware before calibrating Y.
 1. Perform Y-axis calibration:
    - Using the console, send the command "SHAPER_CALIBRATE AXIS=Y"
    - When complete, send the command "SAVE_CONFIG"
