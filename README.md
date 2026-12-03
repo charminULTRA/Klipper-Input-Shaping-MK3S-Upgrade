@@ -14,10 +14,12 @@ Latest  updates:
   - PRINT_END parks at least 50mm above the bed without dropping back down on tall prints.
   - Lowered max_extrude_cross_section from 50 to 5.
 - Slicer guidance
+  - Added optional steps to send prints straight from PrusaSlicer to the printer.
   - Enable "Label objects: Firmware-specific" in PrusaSlicer, or "Exclude objects" in Orca Slicer. Required for adaptive meshing and cancelling objects.
 - Input Shaping
   - Accelerometer test point moved to the true bed center (125,105).
   - BTT users: switch axes_map to the bed line before Y calibration (Step 7).
+- Documented where the speed and acceleration limits in printer.template.cfg come from.
 - README typo fixes
 
 6/2026
@@ -216,6 +218,19 @@ Perform all verify and PID tuning instructions EXCEPT endstops on Klipper's conf
    - Rename the newly detached presets, you can now use this for your Klipper Printer Profile.
    - IMPORTANT: In Print Settings > Advanced - DISABLE "Arc Fitting" - G2/G3 should not be used with Klipper and is not necessary.
    - IMPORTANT: In Print Settings > Output options - set "Label objects" to "Firmware-specific". This tells Klipper where each object is, which is required for adaptive bed meshing (PRINT_START) and for cancelling individual objects. Without it, every print falls back to a full-bed mesh.
+
+### Optional: Send prints straight from PrusaSlicer to the printer
+PrusaSlicer can upload (and start) prints directly on your Pi. Moonraker emulates OctoPrint's upload API through its `[octoprint_compat]` section, which MainsailOS enables by default.
+1. Next to the printer dropdown, click the cog icon ("Add physical printer").
+1. Give it a name and select your Klipper printer preset.
+1. Set "Host Type" to "OctoPrint".
+1. Set "Hostname, IP or URL" to your printer's address, e.g. `http://mainsailos.local` or `http://192.168.1.50`.
+1. API Key: leave it blank if your computer is on the same home network (Moonraker trusts local network addresses by default). If PrusaSlicer reports an authorization error, SSH into the Pi and get the key with:
+    ```
+    ~/moonraker/scripts/fetch-apikey.sh
+    ```
+   If the key is still rejected, restart Moonraker with `sudo systemctl restart moonraker`.
+1. Click "Test", then "OK". The "Send to printer" button now uploads to the Pi, with an option to start the print.
 
 ### Step 5 Alternative: Using Orca Slicer instead of PrusaSlicer
 
