@@ -3,15 +3,22 @@
 
 Latest  updates:
 
-12/2026
-- Removed the prebuilt klipper.hex. Klipper firmware must match the Klipper version on your Pi, so always build it yourself (Step 3).
-- Bed mesh now probes 5x5 so adaptive meshing can actually scale down for small prints (and use bicubic interpolation).
-- Idle timeout no longer disables motors while a print is paused (e.g. filament runout), so the print can still be resumed.
-- M205 macro no longer resets square corner velocity when Marlin-style G-code sends "M205 S0 T0".
-- PRINT_END parks at least 50mm above the bed without dropping back down on tall prints.
-- Lowered max_extrude_cross_section from 50 to 5.
-- Accelerometer resonance test point moved to the true bed center (125,105).
-- Guidance update: enable "Label objects" in the slicer (required for adaptive meshing), and reflash the printer after any Klipper update.
+12/2/2026
+- Firmware
+  - Removed the prebuilt klipper.hex. The firmware on your printer must match the Klipper version on your Pi, so always build it yourself (Step 3).
+  - Guidance update: rebuild and reflash the printer after every Klipper update (Steps 2 and 3).
+- Macros and config fixes
+  - Bed mesh now probes 5x5, so adaptive meshing can scale down for small prints and uses bicubic interpolation.
+  - Idle timeout no longer turns off the bed and motors while a print is paused (e.g. filament runout), so the print can still be resumed.
+  - M205 macro no longer resets square corner velocity when Marlin-style G-code sends "M205 S0 T0".
+  - PRINT_END parks at least 50mm above the bed without dropping back down on tall prints.
+  - Lowered max_extrude_cross_section from 50 to 5.
+- Slicer guidance
+  - Enable "Label objects: Firmware-specific" in PrusaSlicer, or "Exclude objects" in Orca Slicer. Required for adaptive meshing and cancelling objects.
+- Input Shaping
+  - Accelerometer test point moved to the true bed center (125,105).
+  - BTT users: switch axes_map to the bed line before Y calibration (Step 7).
+- README typo fixes
 
 6/2026
 - Merged various updates from other contributors
