@@ -3,6 +3,10 @@
 
 Latest  updates:
 
+12/7/2026
+- LCD: Pause print, Resume print and Cancel print (with a Yes/No confirmation) now appear at the top of the main menu while a print is running.
+- Fixed: pausing from the LCD's SD Card menu could resume the print a moment later. Klipper's default "Start printing" item (M24) stayed available while paused, so the next knob press restarted the file without un-parking. It's now hidden while a print is printing or paused, and Pause exits the menu.
+
 12/5/2026
 - Added temp-safety.cfg: refuses heater targets within 10C of max_temp (5C for the bed), so heater overshoot can no longer trip a Klipper shutdown. Applies to the LCD, Mainsail, the console, macros and slicer G-code.
 - LCD temperature menus now stop at the safe limit and beep and show a confirmation when you set a target.
