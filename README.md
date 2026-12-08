@@ -5,6 +5,7 @@ Latest  updates:
 
 12/7/2026
 - LCD: Pause print, Resume print and Cancel print (with a Yes/No confirmation) now appear at the top of the main menu while a print is running.
+- Fixed: Pause could do nothing during a print ("Print already paused"). The filament sensor fired M600/PAUSE outside of prints, e.g. while loading or unloading filament, leaving a stale paused flag that the next print inherited. Runout now only triggers M600 during an actual print, insert auto-load is skipped mid-print, and PRINT_START clears any stale pause state.
 - Fixed: pausing from the LCD's SD Card menu could resume the print a moment later. Klipper's default "Start printing" item (M24) stayed available while paused, so the next knob press restarted the file without un-parking. It's now hidden while a print is printing or paused, and Pause exits the menu.
 
 12/5/2026
