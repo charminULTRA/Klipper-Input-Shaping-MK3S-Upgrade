@@ -3,6 +3,12 @@
 
 Latest  updates:
 
+12/5/2026
+- Added temp-safety.cfg: refuses heater targets within 10C of max_temp (5C for the bed), so heater overshoot can no longer trip a Klipper shutdown. Applies to the LCD, Mainsail, the console, macros and slicer G-code.
+- LCD temperature menus now stop at the safe limit and beep and show a confirmation when you set a target.
+- Hotend max_temp raised from 285 to 300 (the 104GT-2 thermistor's rating), so targets up to 290C are allowed.
+- README: new section on temperature limits, recovering from shutdowns, and optional phone alerts.
+
 12/2/2026
 - Firmware
   - Removed the prebuilt klipper.hex. The firmware on your printer must match the Klipper version on your Pi, so always build it yourself (Step 3).
@@ -178,6 +184,20 @@ Symptoms include:
 - On Pi Zero 2W: USB crash also kills WiFi (shared bus), requiring a full power cycle
 
 **Fix:** Flash the Hoodserial firmware onto the 32u2 using an ISP programmer. This requires a USBasp programmer (~$8) and a 10-pin to 6-pin ISP adapter (~$6). See the [32u2 Hoodserial Flash Guide](32u2-Hoodserial-Flash-Guide.md) for the complete tested procedure. After flashing, `bytes_invalid` drops to zero.
+
+### Temperature limits and shutdowns
+Klipper shuts the printer down if any heater reads above its `max_temp`, for example after setting the hotend target equal to `max_temp` and letting it overshoot by a degree. Unlike stock Prusa firmware, the LCD then simply freezes: the board itself has stopped, so it cannot show a message or beep.
+
+- **Prevention:** `temp-safety.cfg` (included by the template) refuses targets within 10C of the hotend's `max_temp` (5C for the bed), from the LCD, Mainsail, the console, macros and slicer G-code. When not printing, a refused command beeps and shows the limit on the LCD. During a print, a refused target stops the print with an error rather than printing at the wrong temperature. The LCD temperature menus also stop at the safe limit, and beep and confirm when you set a target. Adjust the margins in the `_TEMP_SAFETY` macro.
+- **If the LCD stops responding:** open Mainsail. It shows a red banner with the reason, e.g. `ADC out of range` means a heater went past `max_temp`. Click **Firmware Restart** to recover.
+- **Optional phone alerts:** Moonraker's notifier can push a message when a print ends in an error. Add this to `moonraker.conf`, using any [Apprise](https://github.com/caronc/apprise) URL (Pushover, ntfy, Discord, email, etc.):
+    ```
+    [notifier print_error]
+    url: ntfys://your-topic
+    events: error
+    title: Printer error
+    body: {event_args[1].message}
+    ```
 
 ## Step 4. Perform configuration checks and PID tune
 
