@@ -3,6 +3,10 @@
 
 Latest  updates:
 
+12/7/2026
+- LCD: Pause print, Resume print and Cancel print (with a Yes/No confirmation) now appear at the top of the main menu while a print is running.
+- Fixed: pausing from the LCD's SD Card menu could resume the print a moment later. Klipper's default "Start printing" item (M24) stayed available while paused, so the next knob press restarted the file without un-parking. It's now hidden while a print is printing or paused, and Pause exits the menu.
+
 12/2/2026
 - Firmware
   - Removed the prebuilt klipper.hex. The firmware on your printer must match the Klipper version on your Pi, so always build it yourself (Step 3).
