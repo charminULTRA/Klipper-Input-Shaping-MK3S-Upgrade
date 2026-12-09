@@ -4,7 +4,9 @@
 Latest  updates:
 
 12/9/2026
-- PRUSA_LINE_PURGE reworked: the MK4-style purge ramped up to ~12.8 mm³/s in a ~5 mm wide smear, which under-melts nylon and other filled or high-temp filaments on a standard-flow hotend and gunks up 0.6 nozzles. The purge is now a 200 mm line at Z0.3 capped at ~5 mm³/s, with a slow prime in the air (the old prime had no feedrate and ran at the previous move's F4000). Works for 0.4 and 0.6 nozzles. Takes ~26 s and uses ~35 mm of filament.
+- New ADAPTIVE_PURGE macro, now called by PRINT_START. It dumps a short prime line at the front edge, then lays a short purge bead 10 mm from your objects, using the object outlines PrusaSlicer sends ("Label objects: Firmware-specific"). It tries the front, left, right and back of the objects and uses the first side inside the probe-able mesh area, so the purge is covered by the adaptive bed mesh. With no object outlines or no room, it purges along the front edge instead. Every extruding move is capped at 5 mm³/s, which suits nylon and other filled or high-temp filaments on a standard-flow hotend, with 0.4 or 0.6 nozzles. Tune it with the variables at the top of the macro, or per call (e.g. ADAPTIVE_PURGE AMOUNT=25 FLOW=6).
+- bed_mesh: adaptive_margin set to 15 mm so the adaptive mesh covers the purge bead.
+- PRUSA_LINE_PURGE reworked as the fixed alternative: the MK4-style purge ramped up to ~12.8 mm³/s in a ~5 mm wide smear, which under-melts nylon and gunks up 0.6 nozzles. It is now a 200 mm line at Z0.3 capped at ~5 mm³/s, and its prime has a feedrate (the old one ran at the previous move's F4000).
 
 12/7/2026
 - Fixed: pressing Pause (e.g. in Mainsail) could do nothing during a print. Klipper replied "Print already paused", parked briefly, then kept printing. The filament sensor had fired M600/PAUSE outside of a print (e.g. while loading or unloading filament), leaving a stale paused flag that the next print inherited. Runout now only triggers M600 during an actual print, insert auto-load is skipped mid-print, and PRINT_START clears any stale pause state.
