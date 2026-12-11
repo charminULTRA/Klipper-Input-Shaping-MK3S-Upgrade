@@ -3,6 +3,12 @@
 
 Latest  updates:
 
+12/9/2026
+- New ADAPTIVE_PURGE macro, now called by PRINT_START. It dumps a short prime line at the front edge, then lays a short purge bead 10 mm from your objects, using the object outlines PrusaSlicer sends ("Label objects: Firmware-specific"). It tries the front, left, right and back of the objects and uses the first side inside the probe-able mesh area, so the purge is covered by the adaptive bed mesh. With no object outlines or no room, it purges along the front edge instead. Every extruding move is capped at 5 mm³/s, which suits nylon and other filled or high-temp filaments on a standard-flow hotend, with 0.4 or 0.6 nozzles. Tune it with the variables at the top of the macro, or per call (e.g. ADAPTIVE_PURGE AMOUNT=25 FLOW=6).
+- PRINT_END: retracts at a fixed speed, starts cooling the nozzle right away, then lifts 1 mm and moves 20 mm sideways before parking. This snaps the string instead of pulling a long one off the part during the slow lift to Z50.
+- bed_mesh: adaptive_margin set to 15 mm so the adaptive mesh covers the purge bead.
+- PRUSA_LINE_PURGE reworked as the fixed alternative: the MK4-style purge ramped up to ~12.8 mm³/s in a ~5 mm wide smear, which under-melts nylon and gunks up 0.6 nozzles. It is now a 200 mm line at Z0.3 capped at ~5 mm³/s, and its prime has a feedrate (the old one ran at the previous move's F4000).
+
 12/7/2026
 - Fixed: pressing Pause (e.g. in Mainsail) could do nothing during a print. Klipper replied "Print already paused", parked briefly, then kept printing. The filament sensor had fired M600/PAUSE outside of a print (e.g. while loading or unloading filament), leaving a stale paused flag that the next print inherited. Runout now only triggers M600 during an actual print, insert auto-load is skipped mid-print, and PRINT_START clears any stale pause state.
 - LCD: Pause print, Resume print and Cancel print (with a Yes/No confirmation) now appear at the top of the main menu while a print is running. Previously they were only inside the SD Card menu.
